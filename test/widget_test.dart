@@ -1,30 +1,44 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+// Basic provider test: adding an item updates count and total.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
-import 'package:food_delivery_app/main.dart';
+import 'package:food_delivery_app/features/cart/providers/cart_provider.dart';
+import 'package:food_delivery_app/features/menu/models/food.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('cart count and total update after adding an item',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider<CartProvider>(
+        create: (_) => CartProvider(),
+        child: const MaterialApp(home: CartCounterView()),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    final cart = tester.element(find.byType(CartCounterView)).read<CartProvider>();
+    cart.addToCart(cart.menu.first, const <FoodAddon>[]);
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('\$8.99'), findsOneWidget);
   });
+}
+
+class CartCounterView extends StatelessWidget {
+  const CartCounterView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Consumer<CartProvider>(
+        builder: (context, cart, child) => Column(
+          children: <Widget>[
+            Text('${cart.totalItemCount} item'),
+            Text('\$${cart.cartTotal.toStringAsFixed(2)}'),
+          ],
+        ),
+      ),
+    );
+  }
 }

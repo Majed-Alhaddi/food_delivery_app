@@ -1,36 +1,26 @@
+// App entry point: Firebase, saved settings, providers and root widget.
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:food_delivery_app/services/auth/auth_gate.dart';
-import 'package:food_delivery_app/services/auth/login_or_register.dart';
-import 'package:food_delivery_app/firebase_options.dart';
-import 'package:food_delivery_app/models/restaurant.dart';
-import 'package:food_delivery_app/themes/theme_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() async {
+import 'package:food_delivery_app/app.dart';
+import 'package:food_delivery_app/firebase_options.dart';
+import 'package:food_delivery_app/core/theme/theme_provider.dart';
+import 'package:food_delivery_app/features/cart/providers/cart_provider.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final preferences = await SharedPreferences.getInstance();
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => ThemeProvider()),
-        ChangeNotifierProvider(create: (context) => Restaurant()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider(preferences)),
+        ChangeNotifierProvider(create: (_) => CartProvider()),
       ],
-      child: const MyApp(),
+      child: const FoodDeliveryApp(),
     ),
   );
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: Provider.of<ThemeProvider>(context).themeData,
-      home: const AuthGate(),
-    );
-  }
 }
