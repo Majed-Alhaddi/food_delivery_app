@@ -526,6 +526,16 @@ class Restaurant extends ChangeNotifier {
   List<Food> get menu => _menu;
   // - Get the current cart items.
   List<CartItem> get cart => _cart;
+  // - Get the delivery address.
+  String get deliveryAddress => _deliveryAddress;
+  // - Get the current cart total.
+  double get cartTotal => getTotalPrice();
+
+  // - Get the total number of items in the cart.
+  int get totalItemCount => getTotalItemCount();
+
+  // delivery address
+  String _deliveryAddress = '123 Main Street, Anytown, USA';
 
   /*
   Cart operations can be added here:
@@ -595,6 +605,12 @@ class Restaurant extends ChangeNotifier {
     notifyListeners();
   }
 
+  // - Set the delivery address.
+  void updateDeliveryAddress(String address) {
+    _deliveryAddress = address;
+    notifyListeners();
+  }
+
   // Helper methods can be added here:
   // - Generate the receipt.
   String displayCartReceipt() {
@@ -626,6 +642,7 @@ class Restaurant extends ChangeNotifier {
     receiptBuffer.writeln('Total Items: ${getTotalItemCount()}');
     receiptBuffer.writeln('Total Price: ${_formatPrice(getTotalPrice())}');
     receiptBuffer.writeln('');
+    receiptBuffer.writeln('Delivery Address: $_deliveryAddress');
 
     return receiptBuffer.toString();
   }
