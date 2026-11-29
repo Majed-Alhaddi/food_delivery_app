@@ -9,6 +9,7 @@ import 'package:food_delivery_app/core/widgets/network_image_box.dart';
 import 'package:food_delivery_app/core/widgets/section_title.dart';
 import 'package:food_delivery_app/features/cart/providers/cart_provider.dart';
 import 'package:food_delivery_app/features/menu/models/food.dart';
+import 'package:food_delivery_app/features/menu/providers/favorites_provider.dart';
 import 'package:food_delivery_app/features/menu/presentation/widgets/add_to_cart_bar.dart';
 import 'package:food_delivery_app/features/menu/presentation/widgets/addon_tile.dart';
 
@@ -44,6 +45,9 @@ class _FoodPageState extends State<FoodPage> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final isFavorite = context.select<FavoritesProvider, bool>(
+      (provider) => provider.isFavorite(widget.food.name),
+    );
 
     return Scaffold(
       body: Stack(
@@ -67,11 +71,41 @@ class _FoodPageState extends State<FoodPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          widget.food.category.label,
-                          style: text.labelMedium?.copyWith(
-                            color: colors.primary,
-                          ),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                widget.food.category.label,
+                                style: text.labelMedium?.copyWith(
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ),
+                            OutlinedButton(
+                              onPressed: () => context
+                                  .read<FavoritesProvider>()
+                                  .toggle(widget.food.name),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(
+                                  AppSpacing.minTapTarget,
+                                  AppSpacing.minTapTarget,
+                                ),
+                                side: BorderSide(
+                                  color: isFavorite
+                                      ? colors.primary
+                                      : colors.outlineVariant,
+                                ),
+                              ),
+                              child: Text(
+                                isFavorite ? 'Saved' : 'Save',
+                                style: text.labelMedium?.copyWith(
+                                  color: isFavorite
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(widget.food.name, style: text.headlineMedium),

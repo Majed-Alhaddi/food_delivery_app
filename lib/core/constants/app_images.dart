@@ -7,9 +7,17 @@ abstract final class AppImages {
   static const String authHero =
       '${_base}1504674900247-0877df9cc836$_options&w=1200';
   static const String homeBanner =
-      '${_base}1517248135467-4c7edcad34c4$_options&w=1200';
+      'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1200&q=80';
   static const String driverAvatar =
       '${_base}1500648767791-00dcc994a43e$_options&w=240';
+
+  // Onboarding slides.
+  static const String onboardingExplore =
+      'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1200&q=80';
+  static const String onboardingChoose =
+      'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80';
+  static const String onboardingEnjoy =
+      'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80';
 
   // Burgers.
   static const String classicBurger =

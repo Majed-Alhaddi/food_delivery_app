@@ -10,7 +10,7 @@ class ThemeProvider extends ChangeNotifier {
   static const String _storageKey = 'theme_mode';
 
   final SharedPreferences _prefs;
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.light;
 
   ThemeMode get themeMode => _themeMode;
   bool get isDarkMode => _themeMode == ThemeMode.dark;
@@ -30,6 +30,6 @@ class ThemeProvider extends ChangeNotifier {
     for (final mode in ThemeMode.values) {
       if (mode.name == value) return mode;
     }
-    return ThemeMode.system;
+    return ThemeMode.light;
   }
 }

@@ -1,53 +1,77 @@
-// Order success screen: receipt save state, progress, receipt and driver.
+// Per-order tracking with live status, receipt, driver and safe cancel.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:food_delivery_app/core/constants/app_spacing.dart';
+import 'package:food_delivery_app/core/widgets/app_dialog.dart';
+import 'package:food_delivery_app/core/widgets/app_shell.dart';
 import 'package:food_delivery_app/core/widgets/primary_button.dart';
 import 'package:food_delivery_app/core/widgets/section_title.dart';
-import 'package:food_delivery_app/features/cart/providers/cart_provider.dart';
-import 'package:food_delivery_app/features/order/data/firestore_service.dart';
+import 'package:food_delivery_app/features/order/models/order.dart';
 import 'package:food_delivery_app/features/order/presentation/widgets/driver_card.dart';
 import 'package:food_delivery_app/features/order/presentation/widgets/progress_steps.dart';
 import 'package:food_delivery_app/features/order/presentation/widgets/receipt_card.dart';
-
-enum _SaveStatus { saving, saved, error }
+import 'package:food_delivery_app/features/order/providers/orders_provider.dart';
 
 class DeliveryProgressPage extends StatefulWidget {
-  const DeliveryProgressPage({super.key});
+  const DeliveryProgressPage({super.key, required this.order});
+
+  final Order order;
 
   @override
   State<DeliveryProgressPage> createState() => _DeliveryProgressState();
 }
 
 class _DeliveryProgressState extends State<DeliveryProgressPage> {
-  final FirestoreService _firestore = FirestoreService();
-  late String _receipt;
-  _SaveStatus _status = _SaveStatus.saving;
-
-  @override
-  void initState() {
-    super.initState();
-    _receipt = context.read<CartProvider>().displayCartReceipt();
-    _saveReceipt();
+  void _backToOrders() {
+    AppShell.selectTab(2);
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
-  Future<void> _saveReceipt() async {
-    setState(() => _status = _SaveStatus.saving);
+  void _confirmCancel(Order order) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AppDialog(
+        title: 'Cancel this order?',
+        message: 'This can only be done while the order is preparing.',
+        primaryLabel: 'Cancel order',
+        secondaryLabel: 'Keep order',
+        onPrimary: () {
+          Navigator.of(context).pop();
+          unawaited(_cancel(order));
+        },
+        onSecondary: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+
+  Future<void> _cancel(Order order) async {
     try {
-      await _firestore.saveOrder(_receipt);
-      if (mounted) setState(() => _status = _SaveStatus.saved);
+      await context.read<OrdersProvider>().cancelOrder(order.id);
+      if (!mounted) return;
+      _backToOrders();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Order cancelled.')));
     } catch (_) {
-      if (mounted) setState(() => _status = _SaveStatus.error);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Order could not be cancelled.')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final liveOrder =
+        context.watch<OrdersProvider>().find(widget.order.id) ?? widget.order;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Order confirmed')),
+      appBar: AppBar(title: Text('Order ${liveOrder.shortId}')),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -62,32 +86,43 @@ class _DeliveryProgressState extends State<DeliveryProgressPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Text('Thank you for your order', style: text.headlineMedium),
+                      Text(
+                        'Thank you for your order',
+                        style: text.headlineMedium,
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'We are getting your food ready. Sit tight.',
                         style: text.bodyMedium,
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                      _SaveStatusBanner(
-                        status: _status,
-                        onRetry: _saveReceipt,
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'Saved to your order history.',
+                        style: text.bodyMedium?.copyWith(color: colors.primary),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       const SectionTitle(title: 'Delivery progress'),
-                      const ProgressSteps(),
+                      ProgressSteps(status: liveOrder.status),
                       const SizedBox(height: AppSpacing.xl),
                       const SectionTitle(title: 'Your driver'),
-                      const DriverCard(),
+                      DriverCard(status: liveOrder.status),
                       const SizedBox(height: AppSpacing.xl),
-                      ReceiptCard(receipt: _receipt),
+                      ReceiptCard(receipt: liveOrder.receiptText),
                       const SizedBox(height: AppSpacing.xl),
                       PrimaryButton(
-                        label: 'Back to menu',
-                        onPressed: () {
-                          Navigator.of(context).popUntil((route) => route.isFirst);
-                        },
+                        label: 'Back to orders',
+                        onPressed: _backToOrders,
                       ),
+                      if (liveOrder.status ==
+                          OrderStatus.preparing) ...<Widget>[
+                        const SizedBox(height: AppSpacing.sm),
+                        Center(
+                          child: TextButton(
+                            onPressed: () => _confirmCancel(liveOrder),
+                            child: const Text('Cancel order'),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -96,52 +131,6 @@ class _DeliveryProgressState extends State<DeliveryProgressPage> {
           },
         ),
       ),
-    );
-  }
-}
-
-class _SaveStatusBanner extends StatelessWidget {
-  const _SaveStatusBanner({required this.status, required this.onRetry});
-
-  final _SaveStatus status;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-
-    if (status == _SaveStatus.saving) {
-      return Row(
-        children: <Widget>[
-          SizedBox(
-            width: AppSpacing.smallLoader,
-            height: AppSpacing.smallLoader,
-            child: CircularProgressIndicator(strokeWidth: 2, color: colors.primary),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Text('Saving your receipt...', style: text.bodyMedium),
-        ],
-      );
-    }
-
-    if (status == _SaveStatus.error) {
-      return Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              'Receipt could not be saved.',
-              style: text.bodyMedium?.copyWith(color: colors.error),
-            ),
-          ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
-        ],
-      );
-    }
-
-    return Text(
-      'Receipt saved to your order history.',
-      style: text.bodyMedium?.copyWith(color: colors.primary),
     );
   }
 }

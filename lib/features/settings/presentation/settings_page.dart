@@ -1,10 +1,14 @@
-// Settings: appearance, delivery address and account.
+// Settings: appearance, delivery address, intro and account.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:food_delivery_app/core/constants/app_spacing.dart';
 import 'package:food_delivery_app/core/widgets/app_card.dart';
 import 'package:food_delivery_app/core/widgets/section_title.dart';
 import 'package:food_delivery_app/features/auth/data/auth_service.dart';
+import 'package:food_delivery_app/features/onboarding/providers/onboarding_provider.dart';
 import 'package:food_delivery_app/features/settings/presentation/widgets/account_card.dart';
 import 'package:food_delivery_app/features/settings/presentation/widgets/settings_address_card.dart';
 import 'package:food_delivery_app/features/settings/presentation/widgets/theme_selector.dart';
@@ -34,6 +38,19 @@ class SettingsPage extends StatelessWidget {
                     children: <Widget>[
                       SectionTitle(title: 'Appearance'),
                       AppCard(child: ThemeSelector()),
+                      SizedBox(height: AppSpacing.xl),
+                      SectionTitle(title: 'Intro'),
+                      AppCard(
+                        child: ListTile(
+                          title: const Text('Show intro again'),
+                          subtitle: const Text(
+                            'Replay the three welcome screens.',
+                          ),
+                          onTap: () => unawaited(
+                            context.read<OnboardingProvider>().showAgain(),
+                          ),
+                        ),
+                      ),
                       SizedBox(height: AppSpacing.xl),
                       SectionTitle(title: 'Delivery'),
                       SettingsAddressCard(),

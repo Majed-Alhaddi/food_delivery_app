@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'package:food_delivery_app/core/constants/app_spacing.dart';
+import 'package:food_delivery_app/core/constants/app_strings.dart';
 import 'package:food_delivery_app/core/utils/validators.dart';
 import 'package:food_delivery_app/core/widgets/app_text_field.dart';
 import 'package:food_delivery_app/core/widgets/error_banner.dart';
@@ -55,7 +56,9 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) setState(() => _errorMessage = friendlyAuthMessage(error));
     } catch (_) {
       if (mounted) {
-        setState(() => _errorMessage = 'Something went wrong. Please try again.');
+        setState(
+          () => _errorMessage = 'Something went wrong. Please try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -120,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Text('New to Ember?', style: text.bodyMedium),
+          Text('New to ${AppStrings.appName}?', style: text.bodyMedium),
           TextButton(
             onPressed: widget.onTap,
             child: const Text('Create an account'),

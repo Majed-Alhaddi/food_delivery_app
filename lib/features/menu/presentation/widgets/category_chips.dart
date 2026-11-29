@@ -1,4 +1,4 @@
-// Horizontal category row: All plus every FoodCategory.
+// Horizontal filter row: Favorites, All plus every FoodCategory.
 import 'package:flutter/material.dart';
 
 import 'package:food_delivery_app/core/constants/app_spacing.dart';
@@ -10,11 +10,15 @@ class CategoryChips extends StatelessWidget {
   const CategoryChips({
     super.key,
     required this.selected,
+    required this.favoritesOnly,
     required this.onChanged,
+    required this.onFavoritesChanged,
   });
 
   final FoodCategory? selected;
+  final bool favoritesOnly;
   final ValueChanged<FoodCategory?> onChanged;
+  final ValueChanged<bool> onFavoritesChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -23,21 +27,34 @@ class CategoryChips extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        itemCount: FoodCategory.values.length + 1,
+        itemCount: FoodCategory.values.length + 2,
         separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           if (index == 0) {
             return CategoryChip(
-              label: AppStrings.all,
-              selected: selected == null,
-              onTap: () => onChanged(null),
+              label: 'Favorites',
+              selected: favoritesOnly,
+              onTap: () => onFavoritesChanged(!favoritesOnly),
             );
           }
-          final category = FoodCategory.values[index - 1];
+          if (index == 1) {
+            return CategoryChip(
+              label: AppStrings.all,
+              selected: selected == null && !favoritesOnly,
+              onTap: () {
+                onFavoritesChanged(false);
+                onChanged(null);
+              },
+            );
+          }
+          final category = FoodCategory.values[index - 2];
           return CategoryChip(
             label: category.label,
-            selected: selected == category,
-            onTap: () => onChanged(category),
+            selected: selected == category && !favoritesOnly,
+            onTap: () {
+              onFavoritesChanged(false);
+              onChanged(category);
+            },
           );
         },
       ),

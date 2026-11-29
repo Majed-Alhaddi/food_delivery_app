@@ -1,6 +1,6 @@
 // User-facing copy in one place so screens stay clean.
 abstract final class AppStrings {
-  static const String appName = 'Ember';
+  static const String appName = 'Sufra';
   static const String tagline = 'Good food, delivered warm.';
   static const String loading = 'Warming things up...';
   static const String all = 'All';

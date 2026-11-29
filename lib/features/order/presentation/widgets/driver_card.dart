@@ -1,4 +1,4 @@
-// Driver photo, name, ETA and contact actions.
+// Driver photo, name, status-aware ETA and contact actions.
 import 'package:flutter/material.dart';
 
 import 'package:food_delivery_app/core/constants/app_images.dart';
@@ -7,9 +7,12 @@ import 'package:food_delivery_app/core/constants/app_spacing.dart';
 import 'package:food_delivery_app/core/widgets/app_card.dart';
 import 'package:food_delivery_app/core/widgets/app_dialog.dart';
 import 'package:food_delivery_app/core/widgets/network_image_box.dart';
+import 'package:food_delivery_app/features/order/models/order.dart';
 
 class DriverCard extends StatelessWidget {
-  const DriverCard({super.key});
+  const DriverCard({super.key, required this.status});
+
+  final OrderStatus status;
 
   void _showContactInfo(BuildContext context, String message) {
     showDialog<void>(
@@ -27,6 +30,11 @@ class DriverCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final eta = switch (status) {
+      OrderStatus.preparing => 'Your order is being prepared',
+      OrderStatus.onTheWay => 'Arriving in about 15 minutes',
+      OrderStatus.delivered => 'Delivered. Enjoy your meal.',
+    };
 
     return AppCard(
       child: Row(
@@ -48,7 +56,7 @@ class DriverCard extends StatelessWidget {
                 Text('Alex Morgan', style: text.titleMedium),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Arriving in about 15 minutes',
+                  eta,
                   style: text.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),

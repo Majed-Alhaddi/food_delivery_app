@@ -1,18 +1,26 @@
-// Vertical menu card with a large rounded photo.
+// Vertical menu card with a large rounded photo and favorite toggle.
 import 'package:flutter/material.dart';
 
 import 'package:food_delivery_app/core/constants/app_radius.dart';
 import 'package:food_delivery_app/core/constants/app_spacing.dart';
-import 'package:food_delivery_app/core/widgets/app_card.dart';
 import 'package:food_delivery_app/core/utils/formatters.dart';
+import 'package:food_delivery_app/core/widgets/app_card.dart';
 import 'package:food_delivery_app/core/widgets/network_image_box.dart';
 import 'package:food_delivery_app/features/menu/models/food.dart';
 
 class FoodCard extends StatelessWidget {
-  const FoodCard({super.key, required this.food, required this.onTap});
+  const FoodCard({
+    super.key,
+    required this.food,
+    required this.onTap,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+  });
 
   final Food food;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +49,35 @@ class FoodCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            Formatters.price(food.price),
-            style: text.labelLarge?.copyWith(color: colors.primary),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  Formatters.price(food.price),
+                  style: text.labelLarge?.copyWith(color: colors.primary),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: onToggleFavorite,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(
+                    AppSpacing.minTapTarget,
+                    AppSpacing.minTapTarget,
+                  ),
+                  side: BorderSide(
+                    color: isFavorite ? colors.primary : colors.outlineVariant,
+                  ),
+                ),
+                child: Text(
+                  isFavorite ? 'Saved' : 'Save',
+                  style: text.labelMedium?.copyWith(
+                    color: isFavorite
+                        ? colors.primary
+                        : colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

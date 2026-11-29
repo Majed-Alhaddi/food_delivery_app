@@ -35,7 +35,7 @@ class HomeHeader extends StatelessWidget {
         children: <Widget>[
           NetworkImageBox(
             imageUrl: AppImages.homeBanner,
-            semanticLabel: 'A warm restaurant interior',
+            semanticLabel: 'A bright spread of food',
             aspectRatio: 2.8,
             radius: AppRadius.extraLarge,
           ),
@@ -47,7 +47,9 @@ class HomeHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${AppStrings.deliveringTo} $address',
-                  style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                  style: text.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                   maxLines: 2,
                 ),
               ),

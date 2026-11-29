@@ -7,6 +7,10 @@ abstract final class Formatters {
   static String dateTime(DateTime value) =>
       DateFormat('yyyy-MM-dd HH:mm:ss').format(value);
 
+  static String date(DateTime value) => DateFormat('MMM d, yyyy').format(value);
+
+  static String time(DateTime value) => DateFormat.jm().format(value);
+
   static String maskedCardNumber(String value) {
     final digits = value.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) return '****';

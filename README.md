@@ -1,4 +1,4 @@
-# Ember — food delivery app
+# Sufra — food delivery app
 
 A warm, feature-first Flutter food delivery demo using Provider, Firebase Auth,
 Cloud Firestore and a mock card payment flow.

@@ -1,43 +1,14 @@
-// Simple three-step delivery timeline with a subtle animated fill.
-import 'dart:async';
-
+// Three-step delivery timeline driven by the order's computed status.
 import 'package:flutter/material.dart';
 
 import 'package:food_delivery_app/core/constants/app_radius.dart';
 import 'package:food_delivery_app/core/constants/app_spacing.dart';
+import 'package:food_delivery_app/features/order/models/order.dart';
 
-class ProgressSteps extends StatefulWidget {
-  const ProgressSteps({super.key});
+class ProgressSteps extends StatelessWidget {
+  const ProgressSteps({super.key, required this.status});
 
-  static const List<String> steps = <String>[
-    'Preparing',
-    'On the way',
-    'Delivered',
-  ];
-
-  @override
-  State<ProgressSteps> createState() => _ProgressStepsState();
-}
-
-class _ProgressStepsState extends State<ProgressSteps> {
-  int _currentStep = 0;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (_currentStep < ProgressSteps.steps.length - 1) {
-        setState(() => _currentStep++);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
+  final OrderStatus status;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +16,8 @@ class _ProgressStepsState extends State<ProgressSteps> {
     final text = Theme.of(context).textTheme;
 
     return Row(
-      children: List<Widget>.generate(ProgressSteps.steps.length, (index) {
-        final done = index <= _currentStep;
+      children: List<Widget>.generate(OrderStatus.values.length, (index) {
+        final done = index <= status.index;
         final labelStyle = done
             ? text.labelMedium?.copyWith(color: colors.primary)
             : text.labelMedium?.copyWith(color: colors.onSurfaceVariant);
@@ -66,7 +37,7 @@ class _ProgressStepsState extends State<ProgressSteps> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                ProgressSteps.steps[index],
+                OrderStatus.values[index].label,
                 style: labelStyle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
