@@ -1,16 +1,24 @@
-# food_delivery_app
+# Sufra — food delivery app
 
-A new Flutter project.
+A warm, feature-first Flutter food delivery demo using Provider, Firebase Auth,
+Cloud Firestore and a mock card payment flow.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Firebase Android options are already configured in `lib/firebase_options.dart`.
+For other platforms, regenerate them with the FlutterFire CLI.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Checks
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter analyze
+flutter test
+```
+
+All menu photos are remote Unsplash URLs listed in
+`lib/core/constants/app_images.dart`. There are no local image assets.
